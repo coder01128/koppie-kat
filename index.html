@@ -994,7 +994,15 @@ async function generateSection(section, regen = false) {
       })
     });
 
-    const data = await response.json();
+    // Vercel returns plain-text/HTML pages on timeouts and platform errors — don't assume JSON
+    const raw = await response.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      const reason = response.status === 504 ? 'Server timed out' : 'Server error';
+      throw new Error(`${reason} (${response.status}). Please try again.`);
+    }
 
     if (data.error) throw new Error(data.message || data.error);
     const text = data.text || 'Could not generate content.';

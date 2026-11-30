@@ -4,6 +4,9 @@ const MAX_B64_BYTES = 7 * 1024 * 1024; // ~5MB image
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 const VALID_SECTIONS = new Set(['description', 'instagram', 'tiktok', 'campaign']);
 const VALID_TONES = new Set(['neutral', 'highend', 'fun']);
+const MAX_TOKENS = { description: 1500, instagram: 1500, tiktok: 1500, campaign: 3000 };
+// Abort before Vercel's maxDuration (90s) so we return JSON instead of a plain-text 504 page
+const ANTHROPIC_TIMEOUT_MS = 80_000;
 
 const TONE_INSTRUCTIONS = {
   neutral: `You are Koppie-Kat, an AI retail copy assistant. Write clean, confident, benefit-driven copy that works for any product — clothing, homewares, electronics, food, beauty, or anything in between. Professional but human. No corporate jargon, no empty hype. Let the product do the talking.`,
@@ -58,7 +61,7 @@ export default async function handler(req, res) {
 
   const anthropicBody = {
     model: 'claude-sonnet-4-6',
-    max_tokens: 1500,
+    max_tokens: MAX_TOKENS[section],
     messages: [{
       role: 'user',
       content: [
@@ -76,7 +79,8 @@ export default async function handler(req, res) {
         'x-api-key': process.env.ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify(anthropicBody)
+      body: JSON.stringify(anthropicBody),
+      signal: AbortSignal.timeout(ANTHROPIC_TIMEOUT_MS),
     });
 
     const anthropicData = await anthropicRes.json();
@@ -92,6 +96,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ text });
 
   } catch (err) {
+    if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+      return res.status(504).json({ error: 'timeout', message: 'Generation took too long. Please try again.' });
+    }
     return res.status(500).json({ error: err.message });
   }
 }
