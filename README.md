@@ -15,6 +15,8 @@ Upload up to three product images and pick an output type:
 
 Each output type has three tone settings: neutral, high-end, and fun.
 
+**Try with sample images** loads three photos of one dress (front, back and side), so you can test it without uploading anything.
+
 ## Why it exists
 
 Built for a fashion retail business where staff were writing product copy manually — 3 to 5 minutes per item with inconsistent grammar and tone. Koppie-Kat brings it down to roughly 20 seconds and keeps the voice consistent across the catalogue.

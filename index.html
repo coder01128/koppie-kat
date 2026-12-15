@@ -329,7 +329,7 @@ header{
           </div>
         </div>
         <div class="img-count-note" id="img-count-note">Add up to <span>3 photos</span> for richer copy</div>
-        <button class="sample-btn" id="sample-btn">🐱 Try with sample image</button>
+        <button class="sample-btn" id="sample-btn">🐱 Try with sample images</button>
       </div>
     </div>
 
@@ -611,28 +611,46 @@ function clearSlot(idx) {
 
 function hasImages() { return images.some(img => img !== null); }
 
-// ── SAMPLE IMAGE ──────────────────────────────────────────────
-document.getElementById('sample-btn').addEventListener('click', loadSampleImage);
+// ── SAMPLE IMAGES ─────────────────────────────────────────────
+const SAMPLE_BTN_LABEL = '🐱 Try with sample images';
+document.getElementById('sample-btn').addEventListener('click', loadSampleImages);
 
-async function loadSampleImage() {
+const SAMPLE_IMAGES = [
+  '/samples/demo-upload.png', // front
+  '/samples/demo-back.jpg',
+  '/samples/demo-side.jpg',
+];
+
+function fetchSampleImage(url) {
+  return fetch(url)
+    .then(res => {
+      if (!res.ok) throw new Error('Sample image failed to load: ' + url);
+      return res.blob();
+    })
+    .then(blob => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve({ b64: e.target.result.split(',')[1], type: blob.type, src: e.target.result });
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    }));
+}
+
+async function loadSampleImages() {
   const btn = document.getElementById('sample-btn');
   btn.disabled = true;
-  btn.innerHTML = '⏳ Loading sample...';
+  btn.innerHTML = '⏳ Loading samples...';
 
   try {
-    const res = await fetch('/samples/demo-upload.png');
-    const blob = await res.blob();
-    const reader = new FileReader();
-    reader.onload = e => {
-      const result = e.target.result;
-      images[0] = { b64: result.split(',')[1], type: 'image/png', src: result };
-      setSlotImage(0, result);
-      updateUI();
-    };
-    reader.readAsDataURL(blob);
+    // Wait for all three so the photos always land in the same slots
+    const samples = await Promise.all(SAMPLE_IMAGES.map(fetchSampleImage));
+    samples.forEach((img, idx) => {
+      images[idx] = img;
+      setSlotImage(idx, img.src);
+    });
+    updateUI();
   } catch (err) {
     btn.disabled = false;
-    btn.innerHTML = '🐱 Try with sample image';
+    btn.innerHTML = SAMPLE_BTN_LABEL;
   }
 }
 
@@ -661,7 +679,7 @@ function updateUI() {
     emptyState.style.display = '';
     sampleBtn.style.display = '';
     sampleBtn.disabled = false;
-    sampleBtn.innerHTML = '🐱 Try with sample image';
+    sampleBtn.innerHTML = SAMPLE_BTN_LABEL;
     countNote.innerHTML = `Add up to <span>3 photos</span> for richer copy`;
     // Hide everything downstream
     if (!toneSection.classList.contains('hidden-stage')) hideSection(toneSection);
