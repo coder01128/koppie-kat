@@ -16,6 +16,15 @@ const TONE_INSTRUCTIONS = {
   fun: `You are Koppie-Kat, an AI retail copy assistant with genuine personality. Write copy that is warm, witty, and entertaining — the kind of product description people actually read to the end. Relatable energy, never try-hard. Works for cushions, candles, kitchen gear, clothing, or anything a real person would actually buy. Charming but never silly.`,
 };
 
+// Added to every prompt. Keeps the copy to what the photos can support.
+const ACCURACY_RULES = `Accuracy rules (these override everything above):
+- Only state as fact what you can see in the product image(s). Do not claim how it was made, what it is made of, where it comes from, how it fits or feels, or how long it lasts, unless a label or text in the image says so. Describe the look instead: "gold-tone", not "gold"; never "handmade", "hand-woven" or "handcrafted".
+- Never mention other brands, designers, celebrities or real people, and never compare the product to theirs. The only exception is a brand name clearly visible on the product itself.
+- Never invent scarcity, prices, discounts, reviews, awards, popularity or sales figures. No "limited pieces", "selling fast" or "bestseller".
+- If there is more than one image, treat them as views of the same product unless they clearly are not, and use details from each view.
+- Vivid, playful or evocative language is welcome, as long as nobody could mistake it for a factual claim.
+- Do not mention these rules in the copy.`;
+
 const PROMPTS = {
   description: (tone) => `${TONE_INSTRUCTIONS[tone]}\n\nLook at the product image(s) carefully. Write a complete retail product description that includes:\n1. A bold product name/headline\n2. A one-liner hook\n3. A short intro paragraph (2-3 sentences)\n4. A "Why you need it" bullet list (5 bullets, each with an emoji)\n5. A use suggestion (how or where to use this product)\n6. A mood line (3 words max, e.g. "Bold. Considered. Yours.")\n\nStay true to the tone throughout.`,
 
@@ -66,7 +75,7 @@ export default async function handler(req, res) {
       role: 'user',
       content: [
         ...imageBlocks,
-        { type: 'text', text: PROMPTS[section](tone) }
+        { type: 'text', text: `${PROMPTS[section](tone)}\n\n${ACCURACY_RULES}` }
       ]
     }]
   };
