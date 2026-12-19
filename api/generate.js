@@ -23,8 +23,9 @@ How to be funny here:
 - Talk straight to the reader as "you".
 - Plain, everyday English that any age gets. No Gen Z slang, no "slay", "vibes", "serving" or "obsessed".
 - The reader is in on the joke and never the target. They come out of every line looking good. No digs at their self-control, spending, drinking, habits, love life, intelligence, taste, body, age or looks.
-- For comparison jokes, compare the product only with other things: a disco ball, the chandelier, the rest of the wardrobe, the furniture. Never compare it with the reader or with people in general. Lines built like "more than can be said for you", "unlike you" or "more composed than you'll be" are banned.
+- For comparison jokes, compare the product only with other objects, and pick ones that suit this particular product. Use each object once. Never compare it with the reader or with people in general. Lines built like "more than can be said for you", "unlike you" or "more composed than you'll be" are banned.
 - Nothing leery: no jokes about how revealing it is, or about people staring at the reader's body.
+- Skip the stock formats everyone has seen, such as "the 80s called, they want their jacket back".
 - Every joke must make sense on first read, and follow from the product detail it is attached to. If it needs explaining, use a different one.
 - Keep it family-friendly.`,
 };
