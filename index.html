@@ -68,7 +68,6 @@ header{
   box-shadow:0 0 0 1px rgba(255,61,154,.35),0 6px 18px -6px rgba(255,61,154,.6);}
 .header-name{font:500 19px/1 var(--display);letter-spacing:-.03em;color:var(--ink);}
 .header-name span{color:var(--neon-ink);}
-.header-badge{font:600 13px/1 var(--font);color:var(--neon-ink);background:rgba(255,61,154,.12);border:1px solid rgba(176,18,94,.25);border-radius:999px;padding:5px 10px;}
 
 /* ── LAYOUT COLUMN ── */
 .main-sections{display:flex;flex-direction:column;gap:40px;width:100%;max-width:var(--col);margin:0 auto;padding-top:20px;}
@@ -156,6 +155,7 @@ header{
 
 /* ── OPTION CARDS (tone + content type) ── */
 .tone-grid,.content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0 20px;}
+.content-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
 .tone-card,.content-card{
   position:relative;border-radius:22px;padding:24px 14px 22px;text-align:center;cursor:pointer;user-select:none;
   background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
@@ -276,6 +276,7 @@ header{
   .slot-label{font-size:13px;}
   .slot-preview{padding:6px;}
   .tone-grid,.content-grid{gap:10px;}
+  .content-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .tone-card,.content-card{padding:18px 8px 16px;border-radius:18px;}
   .tone-name,.content-name{font-size:14px;}
   .tone-desc,.content-sub{font-size:13px;}
@@ -295,7 +296,6 @@ header{
     <div class="header-brand">
       <div class="header-logo-mark">🐱</div>
       <div class="header-name">Koppie-<span>Kat</span></div>
-      <span class="header-badge">AI</span>
     </div>
   </header>
 
@@ -368,7 +368,7 @@ header{
       </div>
     </div>
 
-    <!-- STAGE 3: Content Types (hidden until tone selected) -->
+    <!-- STAGE 3: Content Types (hidden until tone selected; product copy is ticked by default) -->
     <div id="content-type-section" class="reveal-section hidden-stage">
       <div class="section-divider" style="margin:0 0 0;"></div>
       <div class="section-header" style="padding-top:16px;">
@@ -377,6 +377,14 @@ header{
         <span class="section-hint">Pick one or more</span>
       </div>
       <div class="content-grid">
+        <div class="content-card selected" data-content="description">
+          <div class="content-check">
+            <svg viewBox="0 0 10 8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 3.5,6.5 9,1"/></svg>
+          </div>
+          <span class="content-emoji-wrap">📝</span>
+          <span class="content-name">Product copy</span>
+          <span class="content-sub">For your website</span>
+        </div>
         <div class="content-card" data-content="instagram">
           <div class="content-check">
             <svg viewBox="0 0 10 8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1,4 3.5,6.5 9,1"/></svg>
@@ -404,7 +412,7 @@ header{
       </div>
     </div>
 
-    <!-- STAGE 4: Generate Button (hidden until content type selected) -->
+    <!-- STAGE 4: Generate Button (appears with stage 3) -->
     <div id="letsgo-wrap" class="reveal-section hidden-stage" style="padding:0 20px;">
       <button id="letsgo-btn">
         <div class="btn-spinner"></div>
@@ -436,7 +444,10 @@ function track(name, props) { if (window.kkTrack) window.kkTrack(name, props); }
 // ── STATE ──────────────────────────────────────────────────────
 let images = [null, null, null];
 let selectedTone = null;
-let selectedContent = new Set();
+const CONTENT_ORDER = ['description', 'instagram', 'tiktok', 'campaign'];
+const DEFAULT_CONTENT = ['description'];
+let selectedContent = new Set(DEFAULT_CONTENT);
+function chosenContent() { return CONTENT_ORDER.filter(type => selectedContent.has(type)); }
 let generatedContent = {};
 
 // ── PROGRESSIVE REVEAL ─────────────────────────────────────────
@@ -707,8 +718,9 @@ function updateUI() {
     if (!letsgowrap.classList.contains('hidden-stage')) hideSection(letsgowrap);
     selectedTone = null;
     document.querySelectorAll('.tone-card').forEach(c => c.classList.remove('selected'));
-    selectedContent.clear();
-    document.querySelectorAll('.content-card').forEach(c => c.classList.remove('selected'));
+    selectedContent = new Set(DEFAULT_CONTENT);
+    document.querySelectorAll('.content-card').forEach(c => c.classList.toggle('selected', selectedContent.has(c.dataset.content)));
+    updateGenerateButton();
   }
 }
 
@@ -719,9 +731,10 @@ document.querySelectorAll('.tone-card').forEach(card => {
     card.classList.add('selected');
     selectedTone = card.dataset.tone;
     track('tone_chosen', { tone: selectedTone });
-    // Stage 3: reveal content types
+    // Stages 3 and 4: reveal content types and the generate button
     if (contentTypeSection.classList.contains('hidden-stage')) {
       revealSection(contentTypeSection);
+      revealSection(letsgowrap);
     }
   });
 });
@@ -738,32 +751,32 @@ document.querySelectorAll('.content-card').forEach(card => {
       card.classList.add('selected');
       track('content_type_chosen', { content_type: type });
     }
-    // Stage 4: reveal generate button
-    if (selectedContent.size > 0) {
-      if (letsgowrap.classList.contains('hidden-stage')) {
-        revealSection(letsgowrap);
-      }
-    } else {
-      if (!letsgowrap.classList.contains('hidden-stage')) {
-        hideSection(letsgowrap);
-      }
-    }
+    updateGenerateButton();
   });
 });
 
 // ── GENERATE ───────────────────────────────────────────────────
 document.getElementById('letsgo-btn').addEventListener('click', generateAll);
 
+let generateLabel = 'Generate Copy';
+function updateGenerateButton() {
+  const btn = document.getElementById('letsgo-btn');
+  if (btn.classList.contains('loading')) return; // refreshed when generation finishes
+  const nothingPicked = selectedContent.size === 0;
+  btn.disabled = nothingPicked;
+  btn.querySelector('.btn-label').textContent = nothingPicked ? 'Pick at least one content type' : generateLabel;
+}
+
 async function generateAll() {
   if (!hasImages() || !selectedTone || selectedContent.size === 0) return;
   const btn = document.getElementById('letsgo-btn');
   btn.classList.add('loading');
   btn.disabled = true;
-  const contentCount = selectedContent.size;
-  btn.querySelector('.btn-label').textContent = `Generating ${contentCount + 1} sections...`;
+  const toGenerate = chosenContent();
+  btn.querySelector('.btn-label').textContent = `Generating ${toGenerate.length} section${toGenerate.length > 1 ? 's' : ''}...`;
 
   generatedContent = {};
-  buildResultsTabs();
+  buildResultsTabs(toGenerate);
 
   document.getElementById('empty-state').style.display = 'none';
   const resultsEl = document.getElementById('results');
@@ -774,10 +787,8 @@ async function generateAll() {
     `<img class="result-thumb ph-no-capture" src="${img.src}" width="52" height="52" alt=""/>`
   ).join('');
 
-  showSkeletons();
+  showSkeletons(toGenerate);
 
-  const sections = Array.from(selectedContent);
-  const toGenerate = ['description', ...sections];
   track('generate_clicked', {
     tone: selectedTone,
     outputs: toGenerate,
@@ -788,22 +799,20 @@ async function generateAll() {
   await Promise.all(toGenerate.map(s => generateSection(s)));
 
   btn.classList.remove('loading');
-  btn.disabled = false;
-  btn.querySelector('.btn-label').textContent = randomRegenLabel();
+  generateLabel = randomRegenLabel();
+  updateGenerateButton();
 }
 
-function buildResultsTabs() {
+function buildResultsTabs(tabs) {
   const nav = document.getElementById('tab-nav');
   const panels = document.getElementById('panels-container');
 
   const labels = {
-    description: ['📝', 'Description'],
+    description: ['📝', 'Product copy'],
     instagram: ['📸', 'Instagram'],
     tiktok: ['🎵', 'TikTok'],
     campaign: ['🚀', 'Campaign'],
   };
-
-  const tabs = ['description', ...Array.from(selectedContent)];
 
   nav.innerHTML = tabs.map((t, i) =>
     `<button class="tab-btn${i===0?' active':''}" data-tab="${t}">${labels[t][0]} ${labels[t][1]}</button>`
@@ -823,8 +832,7 @@ function buildResultsTabs() {
   });
 }
 
-function showSkeletons() {
-  const tabs = ['description', ...Array.from(selectedContent)];
+function showSkeletons(tabs) {
   tabs.forEach(tab => {
     const panel = document.getElementById('panel-' + tab);
     if (!panel) return;
@@ -904,7 +912,7 @@ async function generateSection(section, regen = false) {
     track('copy_generated', { ...details, seconds: seconds() });
     generatedContent[section] = text;
     renderSection(section, text);
-    if (section === 'description') {
+    if (!regen && panel.classList.contains('active')) {
       setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 100);
     }
   } catch(err) {
@@ -916,7 +924,7 @@ async function generateSection(section, regen = false) {
 function renderSection(section, text) {
   const panel = document.getElementById('panel-' + section);
   const labels = {
-    description: 'Product Description',
+    description: 'Product Copy',
     tiktok: 'TikTok Script',
     instagram: 'Instagram Carousel',
     campaign: 'Campaign Concept'

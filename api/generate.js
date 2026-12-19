@@ -25,8 +25,29 @@ const ACCURACY_RULES = `Accuracy rules (these override everything above):
 - Vivid, playful or evocative language is welcome, as long as nobody could mistake it for a factual claim.
 - Do not mention these rules in the copy.`;
 
+// Added to every prompt. Stops one visible detail being reworded in every part of the copy.
+const REPETITION_RULES = `Repetition rules:
+- Make each point once. Saying it again in different words still counts as repeating it.
+- Several photos of one product are different views of it. Describe a detail once, even if it shows in every photo.
+- Do not reuse a distinctive adjective or phrase, and do not start two bullets or sentences the same way.
+- When you run out of new things to say, write less. Never pad to reach a number.
+- Names, the main colour, hashtags and a call to action may appear more than once where the copy needs them.
+- Before you answer, reread the copy and cut or replace anything that repeats an earlier line. Return only the finished copy.`;
+
 const PROMPTS = {
-  description: (tone) => `${TONE_INSTRUCTIONS[tone]}\n\nLook at the product image(s) carefully. Write a complete retail product description that includes:\n1. A bold product name/headline\n2. A one-liner hook\n3. A short intro paragraph (2-3 sentences)\n4. A "Why you need it" bullet list (5 bullets, each with an emoji)\n5. A use suggestion (how or where to use this product)\n6. A mood line (3 words max, e.g. "Bold. Considered. Yours.")\n\nStay true to the tone throughout.`,
+  description: (tone) => `${TONE_INSTRUCTIONS[tone]}
+
+Look at the product image(s) carefully. List for yourself the separate details you can see (shape, colour, pattern, neckline or opening, sleeves or handles, trims, fastenings, hem or base), and give each detail to one part of the copy only. Do not show this list.
+
+Write a complete retail product description. Each part has its own job:
+1. A bold product name/headline: what the product is
+2. A one-liner hook: the overall impression, with no specific details
+3. A short intro paragraph (2 sentences): the single feature that stands out most
+4. A "Why you need it" bullet list (3 to 5 bullets, each with an emoji): one new detail per bullet, none already used in the intro. Three strong bullets beat five that overlap
+5. A use suggestion: an occasion, place or pairing, without describing the product again
+6. A mood line (3 words max, e.g. "Bold. Considered. Yours."), using words that appear nowhere else in the copy
+
+Stay true to the tone throughout.`,
 
   tiktok: (tone) => `${TONE_INSTRUCTIONS[tone]}\n\nLook at the product image(s) carefully. Write a complete TikTok video script that includes:\n1. A scroll-stopping hook (0-3 seconds)\n2. Beat drop moment with text overlays (3-8 seconds)\n3. Detail showcase middle section (8-20 seconds)\n4. Strong CTA outro (20-30 seconds)\n5. Suggested audio style\n6. 3 caption options`,
 
@@ -75,7 +96,7 @@ export default async function handler(req, res) {
       role: 'user',
       content: [
         ...imageBlocks,
-        { type: 'text', text: `${PROMPTS[section](tone)}\n\n${ACCURACY_RULES}` }
+        { type: 'text', text: `${PROMPTS[section](tone)}\n\n${REPETITION_RULES}\n\n${ACCURACY_RULES}` }
       ]
     }]
   };
