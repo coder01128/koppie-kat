@@ -134,6 +134,11 @@ header{
 .sample-btn:hover{background:#fff;transform:translateY(-2px);box-shadow:0 0 0 4px rgba(255,61,154,.2);}
 .sample-btn:disabled{cursor:wait;transform:none;box-shadow:none;}
 
+/* ── TRACKING NOTICE ── */
+.tracking-notice{max-width:620px;margin-top:14px;font-size:14px;line-height:1.5;color:var(--ink-3);}
+.tracking-notice button{padding:4px 2px;border:0;background:none;color:var(--neon-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+.tracking-notice button:hover{color:var(--ink);}
+
 /* ── PROGRESSIVE REVEAL ── */
 @keyframes sectionFlash{
   0%{box-shadow:0 0 0 0 rgba(255,61,154,0);}
@@ -307,7 +312,7 @@ header{
             <input type="file" accept="image/*" class="slot-file-input"/>
             <div class="slot-plus">+</div>
             <span class="slot-label">drop or tap</span>
-            <img class="slot-preview" width="300" height="400" alt=""/>
+            <img class="slot-preview ph-no-capture" width="300" height="400" alt=""/>
             <button class="slot-remove" title="Remove">×</button>
             <span class="slot-num">01</span>
           </div>
@@ -315,7 +320,7 @@ header{
             <input type="file" accept="image/*" class="slot-file-input"/>
             <div class="slot-plus">+</div>
             <span class="slot-label">drop or tap</span>
-            <img class="slot-preview" width="300" height="400" alt=""/>
+            <img class="slot-preview ph-no-capture" width="300" height="400" alt=""/>
             <button class="slot-remove" title="Remove">×</button>
             <span class="slot-num">02</span>
           </div>
@@ -323,13 +328,14 @@ header{
             <input type="file" accept="image/*" class="slot-file-input"/>
             <div class="slot-plus">+</div>
             <span class="slot-label">drop or tap</span>
-            <img class="slot-preview" width="300" height="400" alt=""/>
+            <img class="slot-preview ph-no-capture" width="300" height="400" alt=""/>
             <button class="slot-remove" title="Remove">×</button>
             <span class="slot-num">03</span>
           </div>
         </div>
         <div class="img-count-note" id="img-count-note">Add up to <span>3 photos</span> for richer copy</div>
         <button class="sample-btn" id="sample-btn">🐱 Try with sample images</button>
+        <p class="tracking-notice" id="tracking-notice" hidden><span class="tracking-text"></span> <button type="button"></button></p>
       </div>
     </div>
 
@@ -422,7 +428,11 @@ header{
   </div>
 </div>
 
+<script src="/analytics.js"></script>
 <script>
+// ── TRACKING (see analytics.js; does nothing if it is switched off or blocked) ──
+function track(name, props) { if (window.kkTrack) window.kkTrack(name, props); }
+
 // ── STATE ──────────────────────────────────────────────────────
 let images = [null, null, null];
 let selectedTone = null;
@@ -541,7 +551,7 @@ function loadSlotFromUrl(idx, url) {
   slot.querySelector('.slot-plus').textContent = '⏳';
   slot.querySelector('.slot-label').textContent = 'loading...';
   if (url.startsWith('blob:') || url.startsWith('data:')) {
-    fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob)).catch(() => showSlotError(idx));
+    fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob, 'web link')).catch(() => showSlotError(idx));
     return;
   }
   const img = new Image();
@@ -553,31 +563,34 @@ function loadSlotFromUrl(idx, url) {
     canvas.getContext('2d').drawImage(img, 0, 0);
     try {
       const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-      images[idx] = { b64: dataUrl.split(',')[1], type: 'image/jpeg', src: dataUrl };
+      images[idx] = { b64: dataUrl.split(',')[1], type: 'image/jpeg', src: dataUrl, source: 'web link' };
       setSlotImage(idx, dataUrl);
       updateUI();
+      track('photo_added', { source: 'web link', photo_count: photoCount() });
     } catch(err) {
-      fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob)).catch(() => showSlotError(idx));
+      fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob, 'web link')).catch(() => showSlotError(idx));
     }
   };
-  img.onerror = () => fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob)).catch(() => showSlotError(idx));
+  img.onerror = () => fetch(url).then(r => r.blob()).then(blob => loadSlotImage(idx, blob, 'web link')).catch(() => showSlotError(idx));
   img.src = url;
 }
 
 function showSlotError(idx) {
+  track('photo_blocked');
   const slot = document.getElementById('slot-' + idx);
   slot.querySelector('.slot-plus').textContent = '+';
   slot.querySelector('.slot-label').textContent = 'drop or tap';
   alert('This image is blocked by the source website.\nTry right-clicking → "Save image as" and uploading directly.');
 }
 
-function loadSlotImage(idx, file) {
+function loadSlotImage(idx, file, source = 'own file') {
   const reader = new FileReader();
   reader.onload = e => {
     const result = e.target.result;
-    images[idx] = { b64: result.split(',')[1], type: file.type, src: result };
+    images[idx] = { b64: result.split(',')[1], type: file.type, src: result, source };
     setSlotImage(idx, result);
     updateUI();
+    track('photo_added', { source, photo_count: photoCount() });
   };
   reader.readAsDataURL(file);
 }
@@ -607,9 +620,15 @@ function clearSlot(idx) {
   slot.querySelector('.slot-file-input').style.display = '';
   slot.querySelector('.slot-file-input').value = '';
   updateUI();
+  track('photo_removed', { photo_count: photoCount() });
 }
 
 function hasImages() { return images.some(img => img !== null); }
+function photoCount() { return images.filter(Boolean).length; }
+function photoSource() {
+  const sources = new Set(images.filter(Boolean).map(img => img.source));
+  return sources.size === 1 ? [...sources][0] : 'mixed';
+}
 
 // ── SAMPLE IMAGES ─────────────────────────────────────────────
 const SAMPLE_BTN_LABEL = '🐱 Try with sample images';
@@ -644,10 +663,11 @@ async function loadSampleImages() {
     // Wait for all three so the photos always land in the same slots
     const samples = await Promise.all(SAMPLE_IMAGES.map(fetchSampleImage));
     samples.forEach((img, idx) => {
-      images[idx] = img;
+      images[idx] = { ...img, source: 'sample' };
       setSlotImage(idx, img.src);
     });
     updateUI();
+    track('samples_loaded');
   } catch (err) {
     btn.disabled = false;
     btn.innerHTML = SAMPLE_BTN_LABEL;
@@ -698,6 +718,7 @@ document.querySelectorAll('.tone-card').forEach(card => {
     document.querySelectorAll('.tone-card').forEach(c => c.classList.remove('selected'));
     card.classList.add('selected');
     selectedTone = card.dataset.tone;
+    track('tone_chosen', { tone: selectedTone });
     // Stage 3: reveal content types
     if (contentTypeSection.classList.contains('hidden-stage')) {
       revealSection(contentTypeSection);
@@ -715,6 +736,7 @@ document.querySelectorAll('.content-card').forEach(card => {
     } else {
       selectedContent.add(type);
       card.classList.add('selected');
+      track('content_type_chosen', { content_type: type });
     }
     // Stage 4: reveal generate button
     if (selectedContent.size > 0) {
@@ -749,13 +771,19 @@ async function generateAll() {
 
   const thumbStrip = document.getElementById('result-images');
   thumbStrip.innerHTML = images.filter(Boolean).map(img =>
-    `<img class="result-thumb" src="${img.src}" width="52" height="52" alt=""/>`
+    `<img class="result-thumb ph-no-capture" src="${img.src}" width="52" height="52" alt=""/>`
   ).join('');
 
   showSkeletons();
 
   const sections = Array.from(selectedContent);
   const toGenerate = ['description', ...sections];
+  track('generate_clicked', {
+    tone: selectedTone,
+    outputs: toGenerate,
+    photo_count: photoCount(),
+    photo_source: photoSource(),
+  });
 
   await Promise.all(toGenerate.map(s => generateSection(s)));
 
@@ -841,6 +869,11 @@ async function generateSection(section, regen = false) {
     </div>`;
   }
 
+  const startedAt = performance.now();
+  const seconds = () => Math.round((performance.now() - startedAt) / 100) / 10;
+  const details = { output: section, tone: selectedTone, regenerated: regen };
+  let status = null;
+
   try {
     const response = await fetch('/api/generate', {
       method: 'POST',
@@ -856,6 +889,7 @@ async function generateSection(section, regen = false) {
     });
 
     // Vercel returns plain-text/HTML pages on timeouts and platform errors — don't assume JSON
+    status = response.status;
     const raw = await response.text();
     let data;
     try {
@@ -867,12 +901,14 @@ async function generateSection(section, regen = false) {
 
     if (data.error) throw new Error(data.message || data.error);
     const text = data.text || 'Could not generate content.';
+    track('copy_generated', { ...details, seconds: seconds() });
     generatedContent[section] = text;
     renderSection(section, text);
     if (section === 'description') {
       setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 100);
     }
   } catch(err) {
+    track('generation_failed', { ...details, seconds: seconds(), status });
     panel.innerHTML = `<div class="copy-card"><div class="copy-card-content" style="color:#A3201A;">⚠️ Error: ${escHtml(err.message)}</div></div>`;
   }
 }
@@ -917,6 +953,7 @@ async function regenSection(section, btn) {
 function copyText(btn, section) {
   const text = generatedContent[section] || '';
   navigator.clipboard.writeText(text).then(() => {
+    track('copy_copied', { output: section });
     btn.textContent = 'copied ✓';
     btn.classList.add('copied');
     setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 2000);

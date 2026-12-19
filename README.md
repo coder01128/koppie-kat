@@ -23,12 +23,21 @@ Built for a fashion retail business where staff were writing product copy manual
 
 ## Architecture
 
-The app is two files:
+The app is three files:
 
 * `index.html` — the frontend, vanilla HTML/JS
+* `analytics.js` — usage tracking (see below)
 * `api/generate.js` — Vercel serverless function that validates input and calls the Anthropic vision API
 
 The serverless function handles all API communication. The Anthropic key lives in Vercel's environment variables and never reaches the browser. Input is validated server-side: MIME type whitelist, file size cap, section and tone value checks.
+
+## Usage tracking
+
+`analytics.js` logs the steps visitors take and records the screen with PostHog (EU region). It runs on koppie-kat.vercel.app only, and uses no cookies.
+
+* Photos are blocked from recordings with the `ph-no-capture` class. Any new element that shows a photo needs that class too.
+* Add `?ref=name` to a link to label the visits that come from it.
+* Open the site with `?notrack=on` to switch tracking off in your own browser, and `?notrack=off` to switch it back on. Visitors can do the same from the notice on the page.
 
 ## Run locally
 
