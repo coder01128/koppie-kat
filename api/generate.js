@@ -23,7 +23,7 @@ How to be funny here:
 - Talk straight to the reader as "you".
 - Plain, everyday English that any age gets. No Gen Z slang, no "slay", "vibes", "serving" or "obsessed".
 - The reader is in on the joke and never the target. They come out of every line looking good. No digs at their self-control, spending, drinking, habits, love life, intelligence, taste, body, age or looks.
-- Never compare the reader unfavourably with the product. Lines built like "more than can be said for you" or "unlike you" are banned.
+- For comparison jokes, compare the product only with other things: a disco ball, the chandelier, the rest of the wardrobe, the furniture. Never compare it with the reader or with people in general. Lines built like "more than can be said for you", "unlike you" or "more composed than you'll be" are banned.
 - Nothing leery: no jokes about how revealing it is, or about people staring at the reader's body.
 - Every joke must make sense on first read, and follow from the product detail it is attached to. If it needs explaining, use a different one.
 - Keep it family-friendly.`,
@@ -31,7 +31,7 @@ How to be funny here:
 
 // Added to every prompt. Keeps the copy to what the photos can support.
 const ACCURACY_RULES = `Accuracy rules (these override everything above):
-- Only state as fact what you can see in the product image(s). Do not claim how it was made, what it is made of, where it comes from, how it fits or feels, or how long it lasts, unless a label or text in the image says so. Describe the look instead: "gold-tone", not "gold"; never "handmade", "hand-woven" or "handcrafted".
+- Only state as fact what you can see in the product image(s). Do not claim how it was made, what it is made of, where it comes from, how it fits, feels or sounds, or how long it lasts, unless a label or text in the image says so. Describe the look instead: "gold-tone", not "gold"; never "handmade", "hand-woven" or "handcrafted".
 - Never say what the product does not have ("no zip", "no buttons", "no lining"), even as a joke. The photos may simply not show it.
 - Never mention other brands, designers, celebrities or real people, and never compare the product to theirs. The only exception is a brand name clearly visible on the product itself.
 - Never invent scarcity, prices, discounts, reviews, awards, popularity or sales figures. No "limited pieces", "selling fast" or "bestseller".
@@ -59,7 +59,7 @@ const FUN_REPETITION_RULES = `Repetition rules:
 const FUN_FINAL_CHECK = `Final check before you answer:
 - Obvious jokes and comic exaggeration are not factual claims, so the accuracy rules do not stop you being funny. They only stop you inventing facts about the product.
 - Reread every line a shopper would see. If a serious shop could have printed it, it is too bland: add a joke or a play on words.
-- Find every line that mentions "you" or "your". Each one must be neutral or flattering to the reader. Rewrite any that teases them.
+- Find every line that mentions "you" or "your". Each one must be neutral or flattering to the reader. Rewrite any that teases them, or says the product does something better than they do.
 - Reread every joke as the customer. If it could sting, or you cannot say in a few words why it is funny, replace it with a warmer, clearer one.
 - There must be at least one proper pun and at least three laugh lines in the copy.
 - Return only the finished copy.`;
