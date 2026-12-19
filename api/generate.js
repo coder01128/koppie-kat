@@ -22,7 +22,9 @@ How to be funny here:
 - Short sentences. Put the funny word last. Then move on, and never explain the joke.
 - Talk straight to the reader as "you".
 - Plain, everyday English that any age gets. No Gen Z slang, no "slay", "vibes", "serving" or "obsessed".
-- The reader is in on the joke and never the target. They come out of every line looking good. No digs at their self-control, spending, habits, love life, intelligence, taste, body, age or looks.
+- The reader is in on the joke and never the target. They come out of every line looking good. No digs at their self-control, spending, drinking, habits, love life, intelligence, taste, body, age or looks.
+- Never compare the reader unfavourably with the product. Lines built like "more than can be said for you" or "unlike you" are banned.
+- Nothing leery: no jokes about how revealing it is, or about people staring at the reader's body.
 - Every joke must make sense on first read, and follow from the product detail it is attached to. If it needs explaining, use a different one.
 - Keep it family-friendly.`,
 };
@@ -57,6 +59,7 @@ const FUN_REPETITION_RULES = `Repetition rules:
 const FUN_FINAL_CHECK = `Final check before you answer:
 - Obvious jokes and comic exaggeration are not factual claims, so the accuracy rules do not stop you being funny. They only stop you inventing facts about the product.
 - Reread every line a shopper would see. If a serious shop could have printed it, it is too bland: add a joke or a play on words.
+- Find every line that mentions "you" or "your". Each one must be neutral or flattering to the reader. Rewrite any that teases them.
 - Reread every joke as the customer. If it could sting, or you cannot say in a few words why it is funny, replace it with a warmer, clearer one.
 - There must be at least one proper pun and at least three laugh lines in the copy.
 - Return only the finished copy.`;
@@ -66,7 +69,7 @@ const FUN_DESCRIPTION = `${TONE_INSTRUCTIONS.fun}
 Look at the product image(s) carefully. Write a complete retail product description:
 1. A bold product name/headline with a pun or play on words, that still makes clear what the product is
 2. A one-liner hook: your best joke
-3. A short intro paragraph (2-3 sentences): set up a little scene the reader will recognise, with the product's most striking feature as the punchline
+3. A short intro paragraph (2-3 sentences): set up a little scene, with the product's most striking feature as the punchline. Do not open with "You know that moment when" or "Picture this"
 4. A "Why you need it" bullet list (4 or 5 bullets, each with an emoji): start from something you can see in the photo, then land a joke on it. A bullet that only describes is not finished
 5. A use suggestion: where to take it or what to do with it, with a wisecrack
 6. A mood line (3 words max) where the last word is the twist`;
